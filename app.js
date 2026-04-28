@@ -8,10 +8,17 @@ const app = express();
 app.use(express.json());
 
 let todos = [
-    {id: 1, task:'Learn node.js', completed:'false'},
-    {id: 2, task:'Build CRUD API', completed:'false'},
-
+    { id: 1, task: 'Learn node.js', completed: false },
+    { id: 2, task: 'Build CRUD API', completed: false },
 ];
+
+
+app.get('/todos/active', (req, res) => {
+    const activeTodos = todos.filter(t => t.completed === false);
+    res.json(activeTodos);
+});
+
+
 
 app.get('/todos', (req, res) => {
     res.status(200).json(todos);
@@ -20,25 +27,29 @@ app.get('/todos', (req, res) => {
 
 
   
+// app.post('/todos', (req, res) => {
+//     const newTodos = { id: todos.length + 1, ...req.body };
+//     todos.push(newTodos);
+//     res.status(201).json(newTodos);
+// });
+
+
 app.post('/todos', (req, res) => {
-    const newTodos = { id: todos.length + 1, ...req.body };
-    todos.push(newTodos);
-    res.status(201).json(newTodos);
-});
+    const { task, completed } = req.body;
 
-app.patch('/todos/:id', (req, res) => {
-    const id = parseInt(req.params.id);
-
-    const todo = todos.find(t => t.id === id);
-
-    if (!todo) {
-        return res.status(404).json({ message: 'Todo not found' });
+    if (!task) {
+        return res.status(400).json({ message: 'Task is required' });
     }
 
-    // update only what is sent in req.body
-    Object.assign(todo, req.body);
+    const newTodo = {
+        id: todos.length + 1,
+        task,
+        completed: completed ?? false
+    };
 
-    res.status(200).json(todo);
+    todos.push(newTodo);
+
+    res.status(201).json(newTodo);
 });
 
 
